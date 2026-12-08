@@ -1,0 +1,2 @@
+{"a": "3/2", "b": "20", "p": "1", "q": "1", "beta": "1", "eta": "19/20", "S": "14", "m": 2, "nodes": 44, "words": 9, "tree_min_eps": "1", "exact_lower_bound": "1", "predicted": "3/11"}
+{"a": "3/2", "b": "20", "p": "1", "q": "1", "beta": "1", "eta": "19/20", "S": "14", "m": 5, "nodes": 1331, "words": 243, "tree_min_eps": "5/4", "exact_lower_bound": "5/4", "predicted": "3/5"}

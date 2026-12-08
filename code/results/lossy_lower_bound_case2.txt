@@ -1,0 +1,3 @@
+{"a": "1", "b": "8", "p": "2", "q": "1", "beta": "3", "eta": "9/10", "S": "6", "m": 1, "nodes": 11, "words": 3, "tree_min_eps": "1/2", "exact_lower_bound": "1/2", "predicted": "2/11"}
+{"a": "1", "b": "8", "p": "2", "q": "1", "beta": "3", "eta": "9/10", "S": "6", "m": 3, "nodes": 143, "words": 27, "tree_min_eps": "3/4", "exact_lower_bound": "3/4", "predicted": "6/13"}
+{"a": "1", "b": "8", "p": "2", "q": "1", "beta": "3", "eta": "9/10", "S": "6", "m": 5, "nodes": 1331, "words": 243, "tree_min_eps": "5/6", "exact_lower_bound": "5/6", "predicted": "2/3"}

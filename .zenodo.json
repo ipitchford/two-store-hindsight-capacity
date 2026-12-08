@@ -1,0 +1,81 @@
+{
+ "title": "Exact capacity needed to replace hindsight: How much extra energy a real-time operator of two storage units needs to match a perfectly informed one",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p><strong>Unrefereed research candidate.</strong> How much extra energy a real-time operator of two storage units needs to match a perfectly informed one.</p><p><strong>Context.</strong> Electricity systems with much wind and solar power need storage of several durations. Studies that size storage fleets usually schedule them as if the future were known; a real operator acts without that knowledge, so a fleet that is large enough under hindsight scheduling can fall short in operation. The paper asks how much energy capacity must be added for a real-time operator of two stores, a shorter store (energy a, power p) and a longer store (energy b, power q), to leave no more demand unserved than the original stores would under a perfectly informed schedule, on every residual-demand trace.</p><p><strong>Results.</strong> (1) Lossless stores with a common charge-to-discharge power ratio and free transfers: the exact addition, made to the shorter store, is min{a, H} with H = (pb - qa)/(p + q), the requirement of a proportional (virtual battery) design. Doubling the shorter store always suffices, however long the other store is (Theorem 1). (2) A zero-preview controller achieves the threshold (Lemma 4, Propositions 5 and 6). Below it no controller succeeds, even with a perfect forecast of any fixed finite length or with randomisation, and extra long-store capacity does not lower it (Proposition 7). The threshold is forced only by long runs of adverse episodes: M episodes force M/(M+1) of it (Corollary 8). (3) With one common conversion efficiency eta &lt; 1 and H &gt; a, the required addition is at least min{2a, a + eta(p+q)(H - a)/(p + eta q)}, strictly above a for every eta &lt; 1, so the lossless value is a discontinuous limit (Theorem 12). When H &lt;= a, H is exact for every common efficiency, and an exact criterion holds for any number of stores when tau &lt;= 2 t0 (Theorem 9, Corollary 11). (4) Worked example: a 2-hour and a 10-hour store of equal power need 2 extra units without losses (the proportional design would need 4), but between about 3.89 (74/19) and 4 with 90% efficiency (Table 3).</p><p><strong>Related work.</strong> Evans, Tindemans and Angeli (2019) and Zachary et al. (2021) give non-anticipatory optimal scheduling of heterogeneous stores in discharge-only and equal-duration settings; Evans (2019, Ch. 8) shows that unity efficiency is needed for a future-independent optimum; Zachary (2025) reports that foresight-based dimensioning can understate storage needs. Li, Shetty, Poolla and Varaiya (2021) define the price of causality for resource procurement, including proportional allocation and batteries. In online buffering, Bienkowski and Madry (2008) track the set of optimal offline states for two packet buffers, and Kim (2004), as reported by Goldwasser (2010, section 5), shows that a doubled buffer, split between two packet classes, makes a non-preemptive online policy optimal; whether either result implies the other is not known.</p><p><strong>Scope and assurance.</strong> Idealised model: one connection, no network, outages, leakage or data; a common charge-to-discharge power ratio; free transfers between stores. The criterion is worst-case regret against the stores' own hindsight schedule, not a reliability standard such as expected unserved energy, and the threshold is forced only by long runs of adverse episodes. Nothing is claimed about how often such weather occurs. Open: the exact value with losses when H &gt; a, three or more stores beyond tau &lt;= 2 t0, finite horizons and unequal power ratios. Unrefereed candidate. Assurance: Internal AI-assisted checking only: a five-role AI-assisted review of the earlier technical write-up, two independent AI proof audits (the second on this manuscript, including Theorem 12), exact rational computations with certified linear programmes, and a clean replay of every computation at release. These are AI-assisted checks, not human peer review. Nobody was contacted.</p><p><strong>Author and licences.</strong> Anonymous. Text, figure, recorded outputs and documentation: CC0-1.0. Code: MIT (may also be treated as CC0). Fonts embedded in the PDFs keep their own licences (GUST for Latin Modern, DejaVu; see licences/).</p>",
+ "creators": [
+  {
+   "name": "Anonymous"
+  }
+ ],
+ "access_right": "open",
+ "license": "cc-zero",
+ "version": "0.1.0-candidate",
+ "publication_date": "2026-12-08",
+ "doi": "10.5281/zenodo.24978709",
+ "keywords": [
+  "energy storage",
+  "online control",
+  "resource augmentation",
+  "unserved energy",
+  "heterogeneous storage",
+  "price of causality",
+  "competitive analysis",
+  "hindsight",
+  "storage dimensioning",
+  "linear programming certificates"
+ ],
+ "notes": "Text, figure, recorded outputs and documentation CC0-1.0; code MIT; embedded fonts under their own licences (licences/).",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/ipitchford/two-store-hindsight-capacity/tree/v0.1.0-candidate",
+   "relation": "isSupplementTo",
+   "scheme": "url"
+  },
+  {
+   "identifier": "https://evidencepress.org/releases/two-store-hindsight-capacity/",
+   "relation": "isDocumentedBy",
+   "scheme": "url"
+  },
+  {
+   "identifier": "10.1007/978-3-540-78773-0_22",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.25560/84804",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TPWRS.2019.2910388",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1145/1753171.1753195",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/978-3-540-30551-4_54",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TAC.2020.3019374",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1007/s12667-025-00734-7",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1098/rsta.2019.0435",
+   "relation": "references",
+   "scheme": "doi"
+  }
+ ]
+}

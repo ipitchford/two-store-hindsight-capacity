@@ -1,0 +1,12 @@
+PASS  thresholds                      0.1 s
+PASS  indep_check                    36.7 s
+PASS  necessity_check               495.5 s
+PASS  lossy_lower_bound_case0         8.9 s
+PASS  lossy_lower_bound_case1        22.8 s
+PASS  lossy_lower_bound_case2         2.4 s
+PASS  lossy_lower_bound_case3         2.1 s
+PASS  lossy_lower_bound_case4         2.5 s
+PASS  lossy_lower_bound_case5         2.7 s
+ALL CHECKS PASSED
+
+[exited with code 0]

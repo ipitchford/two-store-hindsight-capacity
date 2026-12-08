@@ -1,0 +1,1212 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,microtype,enumitem,array}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\eps}{\epsilon}
+\newcommand{\UE}{\mathrm{UE}}
+\newcommand{\pos}[1]{\left(#1\right)_{+}}
+
+\title{Exact capacity needed to replace hindsight\\[4pt]
+\large How much extra energy a real-time operator of two storage units needs
+to match a perfectly informed one}
+\author{Anonymous}
+\date{December 2026\\[2pt]{\small Version 0.1.0-candidate. DOI \href{https://doi.org/10.5281/zenodo.24978709}{10.5281/zenodo.24978709}.}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two energy stores share one connection to an electricity system. They differ in
+energy capacity and power, and one discharges for longer than the other. A
+planner who knows the whole future can schedule them to leave the least
+demand unserved. An operator who must act in real time cannot. We ask how much
+energy capacity must be added for a real-time operator to leave no more demand
+unserved than the perfectly informed schedule of the original stores, on every
+possible residual-demand trace. In an idealised lossless model with short
+store $(a,p)$ and long store $(b,q)$, a common charge-to-discharge power ratio
+and free transfers between stores, the exact answer is
+$\eps_*=\min\{a,(pb-qa)/(p+q)\}$, added to the shorter store. The second term
+is what a proportional (``virtual battery'') design needs. The first shows
+that doubling the shorter store always suffices, however different the two
+durations are. A zero-preview controller achieves the threshold; below it,
+no controller succeeds even with any fixed finite perfect forecast. When both
+stores have the same conversion efficiency $\eta<1$, the saturation at $a$
+disappears: in the regime where the proportional requirement exceeds $a$, the
+required addition is strictly greater than $a$ for every $\eta<1$, so the
+lossless value is a discontinuous limit. When the proportional requirement is
+at most $a$, it is exact for every common efficiency, and the corresponding
+criterion holds for any number of stores. The criterion is worst-case regret
+against hindsight in a model with no network, outages or data; the paper makes
+no claim about how often adverse weather sequences occur.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\paragraph{Why the question matters.}
+Electricity systems with large shares of wind and solar power rely on storage
+of several durations: batteries that discharge for a few hours and longer
+stores that discharge for days. Studies that size such fleets usually schedule
+them with perfect foresight of demand and weather, because that turns the
+sizing problem into a linear programme. Real operators act without knowing the
+future. A fleet that is just large enough under hindsight scheduling can
+therefore fall short in operation, and the shortfall has to be bought as extra
+capacity, better forecasts or both. Recent work on heterogeneous stores warns
+that foresight-based dimensioning can understate storage
+needs~\cite{Zachary2025}. This paper computes the exact size of that gap in the
+simplest setting where it is non-trivial: two stores of different durations.
+
+\paragraph{Why causality costs capacity.}
+Suppose the system has drawn moderately on both stores for a long time. A
+perfectly informed schedule can end that period in two different ways. If a
+sharp demand is coming, it keeps the short store full, because only a full
+short store can deliver its maximum power for its full duration. If a sharp
+surplus is coming, it drains the short store a little more and the long store
+a little less, so that the short store has headroom to absorb the surplus at
+full charging power. A real-time operator has to choose before it knows which
+future occurs, and either choice is wrong in one of the two futures. Extra
+energy in the short store lets it be ``full'' and ``have headroom'' at the
+same time. Section~\ref{sec:necessity} turns this fork into a proof.
+
+\paragraph{What is new.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item For two lossless stores the exact capacity premium is
+$\eps_*=\min\{a,H\}$ with $H=(pb-qa)/(p+q)$ (Theorem~\ref{thm:main}). The term
+$H$ is what a proportional design needs. The cap $a$ means that doubling the
+shorter store always suffices, however long the longer store is. The
+controller that achieves the cap is not proportional
+(Section~\ref{sec:sufficiency}).
+\item No fixed finite perfect forecast lowers the threshold, and randomised
+controllers do no better (Section~\ref{sec:necessity}). The threshold is forced
+only by long sequences of adversarial episodes: $M$ episodes force only
+$M\eps_*/(M+1)$ (Corollary~\ref{cor:episodes}).
+\item With a common conversion efficiency $\eta<1$, the cap at $a$ fails. When
+$H>a$, every zero-preview controller needs more than
+$\min\{2a,\ a+\eta(p+q)(H-a)/(p+\eta q)\}>a$ (Theorem~\ref{thm:lossy}). The
+lossless threshold is therefore a discontinuous limit as $\eta\to1$. When
+$H\le a$, the proportional requirement $H$ is exact for every common
+efficiency, and an exact criterion holds for any number of stores
+(Theorem~\ref{thm:narrow}).
+\end{enumerate}
+
+\paragraph{What is not claimed.}
+The model is idealised: lossless stores in the main theorem (and a single
+common efficiency in Section~\ref{sec:lossy}), one unconstrained connection, a
+common charge-to-discharge power ratio, instantaneous transfers, no leakage,
+outages or terminal value. The comparison is worst-case regret against the
+original fleet's own hindsight schedule, not a reliability standard such as
+expected unserved energy or loss-of-load expectation. The paper uses no grid
+data and says nothing about how often the adverse profiles occur. The
+exact value for $\eta<1$ and $H>a$, and every case with three or more stores
+beyond the regime of Theorem~\ref{thm:narrow}, remain open
+(Section~\ref{sec:open}).
+
+\paragraph{Reading guide.}
+Section~\ref{sec:model} states the model and the main theorem, with worked
+examples and an outline of the proof. Section~\ref{sec:frontier} describes all
+optimal hindsight states by four numbers. Section~\ref{sec:sufficiency} builds
+the real-time controllers, and Section~\ref{sec:necessity} proves that nothing
+smaller works. Section~\ref{sec:lossy} treats a common conversion efficiency,
+including the new lower bound. Sections~\ref{sec:related}
+and~\ref{sec:open} discuss related work and open problems.
+Appendix~\ref{app:checks} describes the exact computational checks.
+
+\section{Model and main result}\label{sec:model}
+
+\subsection{Stores, residual and unserved energy}
+
+Two stores have energy capacities $a,b>0$, discharge powers $p,q>0$ and
+charging powers $\beta p,\beta q$ for one common ratio $\beta>0$. They are
+labelled so that the first discharges for no longer than the second:
+\begin{equation}\label{eq:order}
+\frac ap\le\frac bq .
+\end{equation}
+Until Section~\ref{sec:lossy} the stores are lossless. Both start full. They
+share one connection (the \emph{bus}) with no limit of its own, energy may be
+moved from one store to the other (a \emph{transfer}), and surplus energy may
+be curtailed (\emph{spill}).
+
+The \emph{residual} $r(t)$ is generation minus demand. It is bounded and
+piecewise constant, with finitely many changes on every finite interval. On an
+interval of length $h$ with constant residual, let $\xi_1,\xi_2$ be the
+stores' signed energy increments. Power limits require
+\begin{equation}\label{eq:rates}
+-ph\le\xi_1\le\beta ph,\qquad -qh\le\xi_2\le\beta qh ,
+\end{equation}
+together with $0\le s_1\le a$, $0\le s_2\le b$ for the states at the ends of
+the interval. With demand energy $D=-rh\ge0$, a physical action has
+$-D\le\xi_1+\xi_2\le0$ and leaves \emph{unserved energy} (UE) $D+\xi_1+\xi_2$.
+With surplus energy $R=rh\ge0$ it has $0\le\xi_1+\xi_2\le R$ and no UE; the
+remainder is spilled. At zero residual, $\xi_1+\xi_2=0$. Individual increments
+may have opposite signs; that is a transfer. Constant rates over an interval
+realise every pair of increments allowed by~\eqref{eq:rates}, and averaging any
+feasible within-interval control gives such a pair with the same UE, so
+interval increments describe continuous operation exactly.
+
+The \emph{relaxed} model drops the upper sign condition on deficits and the
+lower one on surpluses: $\xi_1+\xi_2\ge-D$ with UE $D+\xi_1+\xi_2$ on deficits,
+and $\xi_1+\xi_2\le R$ with zero UE on surpluses. Every physical schedule is
+relaxed-feasible. Section~\ref{sec:frontier} shows that the two models have the
+same minimum UE.
+
+\subsection{The comparison}
+
+Write $\UE^*(r;T)$ for the least cumulative UE of the original fleet on $[0,T]$
+when the whole residual is known in advance (\emph{hindsight}). A
+\emph{controller} for an enlarged fleet chooses its actions at time $t$ from
+the residual on $[0,t+\ell]$, where $\ell\ge0$ is a fixed \emph{preview}
+length; $\ell=0$ means no forecast. Controllers may be randomised, with
+randomness independent of the residual, and may know the horizon $T$. The
+enlarged fleet has capacities $(a+\eps,b)$ and the original powers. It
+\emph{dominates hindsight} if its cumulative UE is at most $\UE^*(r;T)$ for
+every admissible residual $r$ and every finite $T$ (in expectation, if
+randomised).
+
+This is a regret criterion. A dominating controller is never worse than the
+best schedule the original fleet could have followed with perfect
+information; it says nothing about the absolute level of unserved energy.
+
+\subsection{Main theorem}
+
+Put
+\begin{equation}\label{eq:notation}
+P=p+q,\qquad C=a+b,\qquad \tau=\frac CP,\qquad \theta=\frac pP,\qquad
+H=p\tau-a=\frac{pb-qa}{P}.
+\end{equation}
+$H\ge0$ by~\eqref{eq:order}. A proportional fleet with the original powers and
+the mean duration $\tau$ has short capacity $p\tau=a+H$, so $H$ is the energy
+the short store lacks to be proportional.
+
+\begin{theorem}\label{thm:main}
+For every fixed preview $\ell\ge0$, some controller of the fleet with
+capacities $(a+\eps,b)$ dominates hindsight if and only if
+\[
+\eps\ \ge\ \eps_*=\min\{a,H\}.
+\]
+At $\eps=\eps_*$ a deterministic zero-preview controller suffices, and its
+cumulative UE is at most $\UE^*(r;T)$ at every $T$ simultaneously. For
+$\eps<\eps_*$ there is a finite family of residual traces, each with zero
+hindsight UE, on which every controller with preview $\ell$, including
+randomised and horizon-aware ones, has positive UE on some trace. Adding any
+finite capacity to the long store does not lower $\eps_*$.
+\end{theorem}
+
+The quantifiers are ordered as follows: for each preview $\ell$ and each
+$\eps<\eps_*$ the witness family depends on $\ell$ and $\eps$. The theorem does
+not cover a forecast whose length grows with the horizon, imperfect or
+probabilistic forecasts, or a single operating period of prescribed length.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+$a,b$; $p,q$ & capacities and discharge powers, $a/p\le b/q$ & \S2.1\\
+$\beta$ & common ratio of charging to discharging power & \S2.1\\
+$P,C,\tau,\theta$ & $p+q$, $a+b$, $C/P$, $p/P$ & \eqref{eq:notation}\\
+$H$ & proportional requirement $(pb-qa)/P$ & \eqref{eq:notation}\\
+$\eps,\ \eps_*$ & short-store addition; threshold $\min\{a,H\}$ & Thm~\ref{thm:main}\\
+$\ell$ & preview (perfect forecast) length & \S2.2\\
+$D,R,h$ & demand energy, surplus energy, interval length & \S2.1\\
+$\xi_1,\xi_2$ & signed store increments over an interval & \eqref{eq:rates}\\
+$(c,U,V,S)$, $\phi$ & frontier: minimum UE, largest short and long levels, total; potential & \S3\\
+$(x,y)$, $\lambda,\mu$ & enlarged fleet's state; lower bounds it maintains & \S4.1\\
+$t_c,k,M$ & fork pulse length, per-episode spill, number of episodes & \S5\\
+$\eta$ & common conversion efficiency & \S6\\
+$W$ & avoidable waste (spill and conversion loss) & \eqref{eq:balance}\\
+\bottomrule
+\end{tabular}
+\caption{Notation.}\label{tab:notation}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright}p{4.1cm}>{\raggedright\arraybackslash}p{10.4cm}@{}}
+\toprule
+Assumption & Status of the results without it\\
+\midrule
+Lossless conversion & Section~\ref{sec:lossy} treats one common efficiency
+$\eta$: exact when $H\le a$; when $H>a$ the threshold rises above $a$ and its
+exact value is open. Different efficiencies per store: open.\\
+Common ratio $\beta$ & Used essentially in the emulator
+(Lemma~\ref{lem:emulator}, surplus step). Unequal ratios: open.\\
+Both fleets start full & Used in the necessity construction and in the
+dominance comparison. Other initial states: not studied.\\
+One unconstrained bus; free transfers & Used throughout. Network limits and
+transfer losses beyond a common $\eta$: not studied.\\
+No leakage, outages or terminal value & Not studied.\\
+Perfect preview of fixed length & Necessity holds for every fixed $\ell$.
+Imperfect, probabilistic or growing forecasts: not covered.\\
+Regret against hindsight & The threshold is not a reliability margin; it
+compares the enlarged fleet only with the original fleet's own best
+schedule.\\
+\bottomrule
+\end{tabular}
+\caption{Assumptions and what is known without them.}\label{tab:assumptions}
+\end{table}
+
+\subsection{Examples}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Stores $(a,p)$ and $(b,q)$ & durations & $H$ & $\eps_*$ & lower bound, $\eta=0.9$ & lower bound, $\eta=0.5$\\
+\midrule
+$(1,1)$ and $(2,1)$ & 1, 2 & $1/2$ & $1/2$ & $1/2$ (exact) & $1/2$ (exact)\\
+$(1,1)$ and $(3,1)$ & 1, 3 & $1$ & $1$ & $1$ (exact) & $1$ (exact)\\
+$(1,1)$ and $(10,1)$ & 1, 10 & $9/2$ & $1$ & $2$ & $2$\\
+$(1,1)$ and $(100,1)$ & 1, 100 & $99/2$ & $1$ & $2$ & $2$\\
+$(2,1)$ and $(10,1)$ & 2, 10 & $4$ & $2$ & $74/19\approx3.89$ & $10/3$\\
+$(2,1)$ and $(24,2)$ & 2, 12 & $20/3$ & $2$ & $4$ & $4$\\
+\bottomrule
+\end{tabular}
+\caption{Thresholds for six fleets. Columns 3--4: the lossless proportional
+requirement and the exact lossless threshold. Columns 5--6: with a common
+efficiency $\eta$, the exact value $H$ when $H\le a$ (Corollary~\ref{cor:narrow2}),
+otherwise the lower bound of Theorem~\ref{thm:lossy}; $H$ is then an upper
+bound. Values computed exactly by \texttt{code/thresholds.py}.}
+\label{tab:examples}
+\end{table}
+
+Table~\ref{tab:examples} lists six fleets. With equal powers and $a=1$, the
+proportional requirement $H=(b-1)/2$ grows with the long store, but the exact
+threshold stops at $1$ once $b\ge3$. For a 2-hour and a 10-hour store of equal
+power, the proportional design needs $H=4$ extra units of energy (four hours
+at the short store's power), while the exact lossless answer is $\eps_*=a=2$. For stores
+$(a,b)=(2,24)$ with powers $(1,2)$, durations 2 and 12, the proportional
+requirement is $20/3$ and the exact answer is $2$. Figure~\ref{fig:threshold}
+plots the equal-power case against the duration ratio.
+
+The last two columns show the effect of a common efficiency. For the 2-hour
+and 10-hour pair with $\eta=0.9$, the required addition lies between
+$74/19\approx3.89$ and $4$: almost all of the proportional requirement
+returns. Section~\ref{sec:lossy} explains why.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{threshold.pdf}
+\caption{Required short-store addition, in units of $a$, for equal powers.
+Solid: the exact lossless threshold $\min\{1,(r-1)/2\}$, where $r$ is the
+duration ratio. Dashed: the proportional requirement $(r-1)/2$, which is an
+upper bound for every common efficiency. Red: the lower bound of
+Theorem~\ref{thm:lossy} for $\eta=0.9$ and $\eta=0.5$. For $r\le3$ every curve
+coincides (Corollary~\ref{cor:narrow2}).}
+\label{fig:threshold}
+\end{figure}
+
+\subsection{Outline of the proof}
+
+Sufficiency has two constructions. If $H\le a$, the enlarged short store has
+exactly the proportional capacity $a+H=p\tau$; the enlarged fleet then contains
+a scalar battery that dominates every aggregate schedule of the original fleet,
+and a greedy rule runs it (Proposition~\ref{prop:proportional}). If $H>a$, the
+controller tracks the set of all states the original fleet could occupy after
+an optimal hindsight schedule of the past. Lemma~\ref{lem:frontier} shows that
+this set is described by four numbers, and Lemma~\ref{lem:emulator} shows that
+a fleet with capacities $(2a,b)$ can maintain three inequalities that keep it
+within reach of every such state. Proposition~\ref{prop:continuous} turns this
+into one controller in continuous time. Necessity (Proposition~\ref{prop:necessity})
+repeats the fork described in the introduction and counts the energy spilled.
+
+\section{The best hindsight states}\label{sec:frontier}
+
+The original fleet, scheduled with hindsight over the past, can end the past
+in many states. The controller of Section~\ref{sec:sufficiency} needs to know
+all of them. They turn out to form a segment: every state with a given total
+energy $S$, short level at most $U$ and long level at most $V$. A fourth number
+$c$ records the least UE so far. A schedule that left more demand unserved
+than necessary might reach a better state, and a potential $\phi$ prices that
+advantage at one unit of UE per unit of energy outside the segment.
+
+Maintain $(c,U,V,S)$, initially $(0,a,b,C)$, and let
+\[
+B=\{s:\ s_1+s_2=S,\ 0\le s_1\le U,\ 0\le s_2\le V\},\qquad
+\phi(s)=\max\{0,\ s_1-U,\ s_2-V,\ s_1+s_2-S\}.
+\]
+
+\paragraph{Deficit update.} For demand energy $D$ over length $h$, let
+\[
+d=\min\{D,\ Ph,\ S,\ U+qh,\ V+ph\}
+\]
+and set
+\[
+c'=c+D-d,\qquad S'=S-d,
+\]
+\[
+U'=\min\{a,\ U+\beta ph,\ U+qh-d,\ S'\},\qquad
+V'=\min\{b,\ V+\beta qh,\ V+ph-d,\ S'\}.
+\]
+
+\paragraph{Surplus and idle update.} For surplus energy $R\ge0$ (with $R=0$ when
+idle), let
+\[
+g=\min\{R,\ \beta Ph,\ a+V+\beta qh-S,\ b+U+\beta ph-S,\ C-S\}
+\]
+and set
+\[
+c'=c,\qquad S'=S+g,
+\]
+\[
+U'=\min\{a,\ U+\beta ph,\ U+qh+g,\ S'\},\quad
+V'=\min\{b,\ V+\beta qh,\ V+ph+g,\ S'\}.
+\]
+
+\begin{lemma}\label{lem:frontier}
+After every prefix of the residual:
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item the least cumulative UE of the original fleet is $c$, in both the
+physical and the relaxed model;
+\item every point of $B$ is reached at cost $c$ by a physical schedule;
+\item every relaxed schedule with cost $\kappa$ and end state $s$ satisfies
+$\kappa\ge c+\phi(s)$.
+\end{enumerate}
+Moreover $0\le U\le a$, $0\le V\le b$ and $\max(U,V)\le S\le U+V$.
+\end{lemma}
+
+Part~(iii) is what makes the four numbers sufficient: an earlier decision to
+leave more demand unserved cannot buy a state that later lets the fleet beat
+$c$ by more than it paid.
+
+\begin{proof}
+Initially all claims hold. Assume them before an interval and write primes for
+the values after it.
+
+\emph{Maximum service.} From a state $s$ the most energy the fleet can deliver
+in time $h$ is $\min(s_1,ph)+\min(s_2,qh)=\min\{Ph,\ s_1+s_2,\ s_1+qh,\
+s_2+ph\}=:M(s)$. On $B$, write $s_1\in[S-V,U]$ and $s_2=S-s_1$. The terms
+$s_1+qh$ and $S-s_1+ph$ are equal at $s_1^\circ=(S+ph-qh)/2$, where both equal
+$(S+Ph)/2\ge\min(Ph,S)$. If $s_1^\circ\in[S-V,U]$, the maximum of $M$ over $B$
+is $\min(Ph,S)$, and $U+qh\ge(S+Ph)/2$, $V+ph\ge(S+Ph)/2$. If $s_1^\circ>U$,
+the maximum is attained at $s_1=U$ and equals $\min(Ph,S,U+qh)$; there
+$V+ph\ge S-U+ph>U+qh$. The case $s_1^\circ<S-V$ is symmetric. Hence the most
+that any state of $B$ can serve is $\bar d=\min\{Ph,S,U+qh,V+ph\}$, and
+$d=\min(D,\bar d)$.
+
+\emph{Cost lower bound.} Take any relaxed schedule with cost $\kappa$ and state
+$s$ before the interval. Since $M(s)\le Ph$, $M(s)\le s_1+s_2\le S+\phi(s)$,
+$M(s)\le s_1+qh\le U+qh+\phi(s)$ and $M(s)\le s_2+ph\le V+ph+\phi(s)$, we have
+$M(s)-\phi(s)\le\bar d$. Its cost after a deficit interval is
+$\kappa'\ge\kappa+\pos{D-M(s)}\ge c+\phi(s)+\pos{D-M(s)}\ge c+\pos{D-\bar d}=c'$.
+
+\emph{Potential, deficit.} Let the schedule's increments be $\xi_1,\xi_2$, so
+$\kappa'=\kappa+D+\xi_1+\xi_2$ and $s'=s+\xi$. We show
+$\kappa'-c'\ge t$ for each term $t$ of $\phi(s')$, using
+$\kappa-c\ge\phi(s)$. The term $0$ is the cost lower bound. For the total,
+$\kappa'-s_1'-s_2'=\kappa-s_1-s_2+D\ge c-S+D=c'-S'$. For the short store,
+$s_1'-U'$ is the largest of $s_1'$ minus each entry of $U'$:
+\begin{itemize}[itemsep=1pt]
+\item entry $a$: $s_1'-a\le0\le\kappa'-c'$;
+\item entry $S'$: $s_1'-S'\le s_1'+s_2'-S'$, already shown;
+\item entry $U+qh-d$: $\kappa'-s_1'=\kappa-s_1+D+\xi_2\ge c-U+D-qh$ because
+$\xi_2\ge-qh$, which is the claim;
+\item entry $U+\beta ph$: if $d=D$ then $c'=c$, $\kappa'\ge\kappa$ and
+$s_1'\le s_1+\beta ph$, so $s_1'-U-\beta ph\le s_1-U\le\kappa-c\le\kappa'-c'$.
+If $d<D$ then $d$ equals one of $Ph$, $S$, $U+qh$, $V+ph$, and respectively
+$U+qh-d=U-ph$, $S'=0$, $U+qh-d=0$ or $S'=S-V-ph\le U-ph$ (using $S\le U+V$).
+In each case another entry of $U'$ is at most $U+\beta ph$, so this entry never
+determines $U'$.
+\end{itemize}
+The long store is symmetric.
+
+\emph{Potential, surplus and idle.} Here $\kappa'=\kappa$ and $c'=c$. For the
+total, $s_1'+s_2'-S'$ is the largest of $s_1'+s_2'-S$ minus each entry of $g$:
+the entries $R$ and $\beta Ph$ bound $\xi_1+\xi_2$, giving at most
+$s_1+s_2-S\le\phi(s)$; the entry $a+V+\beta qh-S$ gives
+$s_1'+s_2'-a-V-\beta qh\le s_2-V\le\phi(s)$ because $s_1'\le a$ and
+$\xi_2\le\beta qh$; the entry $b+U+\beta ph-S$ is symmetric; the entry $C-S$
+gives $s_1'+s_2'-C\le0$. For the short store, the entries $a$, $U+\beta ph$ and
+$S'$ follow from $s_1'\le a$, $\xi_1\le\beta ph$ and the total term. For the
+entry $U+qh+g$ consider which entry of $g$ binds. If $g=R$, then
+$\xi_1=(\xi_1+\xi_2)-\xi_2\le R+qh$, so $s_1'-U-qh-g\le s_1-U$. If $g=\beta Ph$
+or $g=b+U+\beta ph-S$ (note $b+U-S\ge V+U-S\ge0$), then $g\ge\beta ph$ and the
+entry $U+\beta ph$ is smaller. If $g=C-S$, then $U+qh+g\ge U+b+a-S\ge a$
+because $S\le U+V\le U+b$, so the entry $a$ is smaller. If
+$g=a+V+\beta qh-S$, then $U+qh+g=a+(U+V-S)+(1+\beta)qh\ge a$, and again the
+entry $a$ is smaller. The long store is symmetric.
+
+\emph{Attainment.} Fix a point $(x',y')$ of the new segment $B'$, so
+$x'+y'=S'$, $0\le x'\le U'$ and $0\le y'\le V'$. A predecessor $x\in B$ (with
+$y=S-x$) reaches it within the rate limits if and only if $x$ lies in
+\[
+[S-V,\,U]\ \cap\ [x'-\beta ph,\,x'+ph]\ \cap\ [S-y'-qh,\,S-y'+\beta qh].
+\]
+Three intervals on a line intersect if and only if every lower end is at most
+every upper end. The six non-trivial comparisons reduce to $y'\le V+ph-d$ (or
+$V+ph+g$), $x'\le U+\beta ph$, $y'\le V+\beta qh$, $x'\le U+qh-d$ (or
+$U+qh+g$), $S'\le S+\beta Ph$ and $d\le Ph$, all of which hold by construction.
+The interval's aggregate increment is $-d$ on a deficit and $g$ on a surplus,
+so the action is physical, and its cost is $c'$. Part~(ii) needs $B'$ to be
+non-empty, that is $S'\le U'+V'$. Each of the sixteen sums of an entry of $U'$
+and an entry of $V'$ is at least $S'$: this follows from $S\le U+V$,
+$U\le a$, $V\le b$, $d\le\min(Ph,S)$, and on surpluses from the entries of $g$;
+for example $(U+qh-d)+(V+ph-d)\ge S-d$ because $d\le Ph$ and $S\le U+V$. The
+bounds $0\le U'\le a$, $0\le V'\le b$ and $\max(U',V')\le S'$ are immediate
+($U+qh-d\ge0$ because $d\le U+qh$).
+
+Parts (i)--(iii) follow by induction. Because every schedule in~(ii) is
+physical while~(iii) covers the larger relaxed set, the two models have the
+same minimum.
+\end{proof}
+
+\begin{remark}
+Under constant input the update composes: applying it over lengths $h_1$ and
+$h_2$ in turn gives the same $(c,U,V,S)$ as applying it once over $h_1+h_2$.
+This holds because the frontier describes the continuous-time optimum over an
+interval (constant rates realise every feasible increment pair), and the
+optimum over $[0,h_1+h_2]$ is the composition of optima. We use this
+\emph{semigroup property} in Proposition~\ref{prop:continuous}.
+\end{remark}
+
+\section{Sufficiency}\label{sec:sufficiency}
+
+\subsection{An emulator with capacities $(2a,b)$}
+
+Let the enlarged fleet have capacities $(2a,b)$ and state $(x,y)$. From the
+frontier define
+\[
+\lambda=\min(U,\theta S),\qquad
+\mu=\max\{\min(V,(1-\theta)S),\ V-a,\ 0\}.
+\]
+The controller maintains
+\begin{equation}\label{eq:invariant}
+x\ge\lambda,\qquad y\ge\mu,\qquad x+y\ge S.
+\end{equation}
+Initially $(x,y)=(2a,b)$, $\lambda=\min(a,p\tau)=a$ and
+$\mu=\max(q\tau,b-a)\le b$, so~\eqref{eq:invariant} holds. Always $\lambda\le a$,
+$\mu\le b$ and $\lambda+\mu\le S$ (for the middle term of $\mu$,
+$\lambda+V-a\le U+V-a\le V\le S$). The first inequality keeps the short store
+at least as full as a proportional share of the optimal total, unless the
+frontier itself allows less; the second does the same for the long store,
+and the term $V-a$ is what lets a short store of size $2a$, rather than
+$p\tau$, suffice.
+
+\begin{lemma}\label{lem:emulator}
+Suppose~\eqref{eq:invariant} holds before an interval. Let
+\[
+I_1=[\underline x,\overline x]=[\max(0,x-ph,\lambda'),\ \min(2a,x+\beta ph)],
+\]
+\[
+I_2=[\underline y,\overline y]=[\max(0,y-qh,\mu'),\ \min(b,y+\beta qh)],
+\]
+and let the target total be $\Sigma'=x+y-d$ on a deficit and
+$\Sigma'=\min(\overline x+\overline y,\ x+y+R)$ on a surplus or idle interval.
+Then $I_1,I_2$ are non-empty and
+$\underline x+\underline y\le\Sigma'\le\overline x+\overline y$. Consequently
+the action
+\[
+x'=\text{the projection of }x\text{ onto }
+[\max(\underline x,\Sigma'-\overline y),\ \min(\overline x,\Sigma'-\underline y)],
+\qquad y'=\Sigma'-x',
+\]
+is physical, restores~\eqref{eq:invariant}, and its UE on the interval equals
+$c'-c$.
+\end{lemma}
+
+\begin{proof}
+\emph{Deficit.} The updates give
+\begin{equation}\label{eq:deficit-bounds}
+\lambda'\le\lambda+\beta ph,\quad \lambda'\le\lambda+qh-d,\quad
+\mu'\le\mu+\beta qh,\quad \mu'\le\mu+ph-d.
+\end{equation}
+For $\lambda'$: $U'\le U+\beta ph$ and $U'\le U+qh-d$, while
+$\theta S'=\theta S-\theta d=\theta S+(1-\theta)d-d\le\theta S+qh-d$ because
+$(1-\theta)d\le(1-\theta)Ph=qh$. For $\mu'$, take its three components in turn.
+The component $\min(V',(1-\theta)S')$ obeys the symmetric bounds, using
+$\theta d\le ph$. The component $V'-a$ obeys $V'-a\le V-a+\beta qh$ and
+$V'-a\le V-a+ph-d$, and $V-a\le\mu$. The component $0$ needs $d\le\mu+ph$: if
+$\mu\ge V$ this is $d\le V+ph$, and if $\mu\ge(1-\theta)S$ it follows from
+$d=\theta d+(1-\theta)d\le\theta Ph+(1-\theta)S=ph+(1-\theta)S$.
+
+The intervals are non-empty because $\lambda'\le a\le2a$,
+$\lambda'\le\lambda+\beta ph\le x+\beta ph$, $x-ph\le\min(2a,x+\beta ph)$, and
+symmetrically for $I_2$. The upper ends satisfy
+$\overline x+\overline y\ge x+y\ge\Sigma'$ because $x\le2a$ and $y\le b$. For
+the lower ends, check the nine combinations:
+\begin{itemize}[itemsep=1pt]
+\item $0+0\le x+y-d$ because $d\le S\le x+y$;
+\item $0+(y-qh)\le x+y-d$ because $x\ge\lambda\ge\lambda'+d-qh\ge d-qh$ (using
+$\lambda'\ge0$); symmetrically $(x-ph)+0$, using $\mu'\ge0$;
+\item $(x-ph)+(y-qh)\le x+y-d$ because $d\le Ph$;
+\item $0+\mu'$ and $\lambda'+0$: $\lambda'+\mu'\le S'=S-d\le x+y-d$;
+\item $(x-ph)+\mu'\le x-ph+\mu+ph-d\le x+y-d$; symmetrically $\lambda'+(y-qh)$;
+\item $\lambda'+\mu'\le S-d\le x+y-d$.
+\end{itemize}
+The chosen action serves exactly $d$, so its UE is $D-d=c'-c$, and
+$x'+y'=x+y-d\ge S'$.
+
+\emph{Surplus and idle.} Now
+\begin{equation}\label{eq:surplus-bounds}
+\lambda'\le\lambda+\beta ph,\quad \mu'\le\mu+\beta qh,\quad
+\lambda'\le\lambda+qh+g,\quad \mu'\le\mu+ph+g,\quad S'\le S+\min(R,\beta Ph),
+\end{equation}
+by the same component-wise argument, using $\theta g\le\theta\beta Ph=\beta ph$.
+Non-emptiness follows as before. For the lower ends it suffices to show
+$\underline x+\underline y\le x+y+R$, since
+$\underline x+\underline y\le\overline x+\overline y$ by non-emptiness. Every
+combination follows from $g\le R$, $\lambda'+\mu'\le S'\le x+y+g$ and the
+third and fourth inequalities of~\eqref{eq:surplus-bounds}; the latter matter
+when charging is faster than discharging.
+
+It remains to show $\Sigma'\ge S'$, so that the total invariant survives. First
+$x+y+R\ge S+g=S'$. For $\overline x+\overline y$, consider its four
+combinations. $(x+\beta ph)+(y+\beta qh)\ge S+\beta Ph\ge S'$ and
+$2a+b\ge C\ge S'$. Next, $2a+y+\beta qh\ge a+V+\beta qh\ge S'$ because
+$y\ge\mu\ge V-a$. Finally $x+\beta ph+b\ge S'$ requires
+$S'-b-\beta ph\le x$. The entries $C-S$, $b+U+\beta ph-S$ and $\beta Ph$ of
+$g$ give
+\[
+S'-b-\beta ph\le\min\{a-\beta ph,\ U,\ S+\beta qh-b\}.
+\]
+The average of the first and third entries with weights $(1-\theta,\theta)$ is
+\[
+(1-\theta)(a-\beta ph)+\theta(S+\beta qh-b)=\theta S+\frac{qa-pb}{P}\le\theta S.
+\]
+The terms in $\beta h$ cancel because both stores have the same ratio
+$\beta$, and the inequality is the duration ordering~\eqref{eq:order}. The
+smaller of two numbers is at most their average, so
+$S'-b-\beta ph\le\min(U,\theta S)=\lambda\le x$.
+
+On a surplus the action has net increment $\Sigma'-x-y\in[0,R]$ and no UE; at
+zero residual it has net increment zero. In every case $x'\ge\lambda'$,
+$y'\ge\mu'$ and $x'+y'=\Sigma'\ge S'$.
+\end{proof}
+
+Applied on any partition of time into constant-residual intervals,
+Lemma~\ref{lem:emulator} gives a fleet with capacities $(2a,b)$ whose
+cumulative UE equals the hindsight minimum $c$ at every interval end. Any
+capacity beyond $2a$ is held at a fixed offset above this state.
+
+\subsection{One controller in continuous time}
+
+The emulator uses the length of each constant-residual interval, which a
+zero-preview controller does not know. The following rule removes that
+dependence.
+
+\begin{proposition}\label{prop:continuous}
+There is a deterministic zero-preview controller of the fleet with capacities
+$(2a,b)$ whose cumulative UE equals $\UE^*(r;t)$ at every time $t$.
+\end{proposition}
+
+\begin{proof}
+At the current time, with frontier state $(c,U,V,S)$, suppose the residual
+observed now were to stay constant for a further time $t$. Substituting $h=t$
+and $D=-rt$ or $R=rt$ in the updates of Section~\ref{sec:frontier} gives
+functions $c(t),\lambda(t),\mu(t),S(t)$ and the service $d(t)$; each is a finite
+combination of minima and maxima of affine functions of $t$, so it has
+finitely many breakpoints. Plan up to the first strictly positive breakpoint
+of these functions, or a fixed maximum length if that is earlier, compute the
+endpoint of Lemma~\ref{lem:emulator} for that length, and apply the constant
+rates joining the current state to it. If the residual changes earlier,
+stop and replan from the current state.
+
+On a plan piece every bound in~\eqref{eq:invariant} is affine in $t$ and the
+state moves linearly, so the invariants hold throughout because they hold at
+both ends; capacity constraints are convex and the rates respect the power
+limits. For a deficit, every term of $d(t)$ is non-negative at $t=0$ and the
+terms $-rt$ and $Pt$ vanish there, so $d(0)=0$ and $d$ is linear with zero
+intercept on the first piece. The controller's constant-rate service therefore
+equals the hindsight service $d(t)$ at every intermediate time, not only at
+the end of the piece, and its UE equals $c(t)$ throughout.
+
+The breakpoints are those of the frontier functions, which do not depend on
+the controller's own state. By the semigroup property, replanning at a
+breakpoint under unchanged input produces the continuation of the same
+functions, so no new breakpoints accumulate. On a finite horizon there are
+therefore finitely many plan pieces from breakpoints, finitely many from the
+maximum length, and finitely many changes of the residual. The rule never uses
+the time of the next change.
+\end{proof}
+
+\subsection{The proportional construction}
+
+\begin{proposition}\label{prop:proportional}
+The fleet with capacities $(a+H,b)$ has a deterministic zero-preview
+controller whose cumulative UE is at most $\UE^*(r;t)$ at every time $t$.
+\end{proposition}
+
+\begin{proof}
+The short capacity is $a+H=p\tau$, and $b\ge q\tau$ by~\eqref{eq:order}. The
+fleet contains a virtual fleet with capacities $(p\tau,q\tau)$, powers $(p,q)$
+and charging powers $(\beta p,\beta q)$. Kept in the proportions
+$(\theta,1-\theta)$, this virtual fleet behaves as one battery of capacity $C$,
+discharge power $P$ and charging power $\beta P$: a scalar state $Y$ and rate
+$\dot Y\in[-P,\beta P]$ are realised by the states $(\theta Y,(1-\theta)Y)$
+and rates $(\theta\dot Y,(1-\theta)\dot Y)$. The unused long capacity
+$b-q\tau$ is held full.
+
+The aggregate $S(t)=s_1(t)+s_2(t)$ of any physical schedule of the original
+fleet is a feasible schedule of this battery with the same UE. Let the
+battery run \emph{greedily}: on a deficit it serves as much as it can, on a
+surplus it stores as much as it can. Compare the greedy state $G$ and
+cumulative UE $\UE_G$ with any feasible schedule $(Y,\UE_Y)$, and let
+$Z=\UE_Y-\UE_G$. Initially $G=Y=C$ and $Z=0$. We claim that $Z\ge0$ and
+$G\ge Y-Z$ at all times. On a deficit interval the greedy service
+$\sigma_G=\min(D,Ph,G)$ and any service $\sigma_Y\le\min(D,Ph,Y)$ change $Z$ by
+$\sigma_G-\sigma_Y$, which is non-negative if $\sigma_G\in\{D,Ph\}$ and at least
+$G-Y\ge-Z$ if $\sigma_G=G$; the quantity $G-Y+Z$ is unchanged. On a surplus
+interval $Z$ is unchanged, and the greedy intake $\min(R,\beta Ph,C-G)$ either
+exceeds the other intake or brings $G$ to $C\ge Y$. Hence greedy minimises UE
+on every prefix, and the physical realisation dominates hindsight at every $t$.
+\end{proof}
+
+Theorem~\ref{thm:main}'s sufficiency follows: if $H\le a$ use
+Proposition~\ref{prop:proportional}; if $H>a$ use
+Proposition~\ref{prop:continuous}; extra capacity is held at a fixed offset.
+
+\section{Necessity}\label{sec:necessity}
+
+\begin{proposition}\label{prop:necessity}
+Let $H>0$, $\ell\ge0$, $0\le\eps<\eps_*$ and $f\ge0$. There is a finite
+family of residual traces (depending on $\ell$, $\eps$ and $f$), each with zero
+hindsight UE for the original fleet, on which no controller with preview $\ell$
+of the fleet with capacities $(a+\eps,b+f)$ has zero (expected) UE on every
+trace.
+\end{proposition}
+
+\begin{proof}
+Let $t_0=a/p$ and $\Delta=b/q-a/p$; note $H/p=q\Delta/P$. Choose a pulse length
+$t_c$ with
+\[
+\frac\eps p<t_c<\min\Bigl(t_0,\frac Hp\Bigr),\qquad k=pt_c-\eps>0 .
+\]
+
+\emph{One episode.} A common prefix demands $q$ for time $\Delta$. The original
+fleet can end it at $z^A=(a,qt_0)$ (serving from the long store) or at
+$z^B=(a-pt_c,\ qt_0+pt_c)$; the latter needs $pt_c\le q\Delta$, which holds
+because $pt_c<Pt_c<q\Delta$. Continuation A demands $P$ for $t_0$, which
+empties both stores from $z^A$. Continuation B supplies $\beta P$ for
+$t_c/\beta$, taking $z^B$ to $(a,\ qt_0+Pt_c)$, which fits because
+$Pt_c<q\Delta$; it then demands $q+a/t_B$ for time
+$t_B=t_0+Pt_c/q$, served by the long store at rate $q$ and the short store at
+rate $a/t_B\le p$, which empties both. The shorter continuation is padded with
+idle time so that both have equal length. A reset then supplies exactly $C$
+over time $\max(a/p,b/q)/\beta$, refilling the original stores in proportion
+to their capacities. Each continuation has zero hindsight UE and zero spill,
+and each episode before its reset has net residual energy $-C$.
+
+\emph{Hiding the fork beyond the preview.} Choose $0<\delta<t_0-t_c$ and insert,
+after the prefix, $N$ neutral pairs with $N\delta(1+1/\beta)>\ell$. Each pair
+demands $P$ for $\delta$ and then supplies $\beta P$ for $\delta/\beta$. Both
+$z^A$ and $z^B$ have enough energy in each store to discharge at full power for
+$\delta$, and both return exactly to themselves, with no UE or spill.
+
+Let $z$ be the enlarged fleet's state when the neutral pairs begin; it is the
+same under A and B, because the two continuations differ only beyond the
+preview. Let $w=z+\rho-\sigma$ be its state after them, where $\rho_i\ge0$ is
+store $i$'s total deviation above its full-power discharge and $\sigma_i\ge0$
+its deviation below its full-power charging. Power limits make these
+non-negative, and lossless accounting gives
+$\rho_1+\rho_2=\UE_{\rm neutral}$ and $\sigma_1+\sigma_2=W_{\rm neutral}$
+(spill), including any transfers.
+
+Suppose the controller had zero UE on both continuations. On A, zero neutral UE
+gives $w^A\le z$ and continuation A then needs $w^A_1\ge a$, so $z_1\ge a$. On
+B, zero neutral UE gives $w^B_1=z_1-\sigma_1$. The B pulse can raise the short
+store by at most its headroom $a+\eps-w^B_1$ and the long store by at most
+$qt_c$ (a rate bound, unaffected by $f$), so it spills at least
+$Pt_c-(a+\eps-w^B_1+qt_c)$. Hence
+\[
+W_{\rm neutral}+W_{\rm pulse}\ \ge\ \sigma_1+pt_c-a-\eps+z_1-\sigma_1\ \ge\ k .
+\]
+Seeing the branch part-way through the neutral pairs does not help: any
+reallocation away from full-power discharge or charging is paid for in UE or
+spill in the same identity.
+
+\emph{Ratchet.} Take $M$ episodes with $Mk>\eps+f$ and the family of all $2^M$
+padded sequences of continuations. If a deterministic controller had zero UE on
+every member, then along the all-B member each episode spills at least $k$,
+because the A counterfactual at that point is also in the family. Just before
+the $M$-th reset the cumulative net residual is $-C$, so the enlarged fleet,
+which started with $C+\eps+f$, would hold at most $\eps+f-Mk<0$, which is
+impossible.
+
+A randomised controller with zero expected UE on each member has zero UE almost
+surely on each member; the intersection of these finitely many events has
+probability one, and for every seed in it the controller is a deterministic
+policy of the kind just excluded. All members have the same length, so knowing
+the horizon does not help.
+\end{proof}
+
+If $H=0$ the threshold is zero and there is nothing to prove; combined with
+Section~\ref{sec:sufficiency} this proves Theorem~\ref{thm:main}.
+
+\begin{corollary}\label{cor:episodes}
+In the construction above with $M$ episodes and $f=0$, the contradiction
+requires $\eps<Mpt_c/(M+1)$ (with extra long capacity $f$ it requires
+$\eps<(Mpt_c-f)/(M+1)$). Since $pt_c$ can be taken arbitrarily close to $\eps_*$,
+$M$ episodes rule out every $\eps<M\eps_*/(M+1)$; ruling out $\eps$ close to
+$\eps_*$ needs about $\eps_*/(\eps_*-\eps)$ episodes.
+\end{corollary}
+
+This is the sense in which the threshold is exact only over unboundedly long
+adversarial operation. For the family above the bound is attained: exact
+scenario-tree linear programmes give minimum additions equal to
+$Mpt_c/(M+1)$ in all seven parameter sets tested (Appendix~\ref{app:checks}).
+Whether other families force more in a fixed number of episodes is open.
+
+\section{A common conversion efficiency}\label{sec:lossy}
+
+\subsection{Model and energy balance}
+
+Now every store, original or added, converts charging energy with the same
+efficiency $\eta\in(0,1]$, and energy is measured in deliverable units: a
+store with usable charging rate $c$ draws $c/\eta$ from the bus, and discharge
+is lossless. The original fleet may have any number of stores, with
+deliverable capacities $E_i$, discharge powers $P_i$ and usable charging powers
+$\beta P_i$; an enlarged fleet has capacities $F_j$, discharge powers $P'_j$
+and usable charging powers $\beta P'_j$. Write $C=\sum E_i$, $P=\sum P_i$,
+$\tau=C/P$, $C'=\sum F_j$ and $P'=\sum P'_j$. Both fleets start full.
+
+Let $a_j$ be the signed rate of change of store $j$'s usable state,
+$A_+=\sum_j(a_j)_+$, $A_-=\sum_j(-a_j)_+$, and $F=A_+/\eta-A_-$ the fleet's net
+draw from the bus. On a deficit ($r<0$) the UE rate is $F-r\ge0$; on a surplus
+the spill rate is $r-F\ge0$; at $r=0$, $F=0$. Define the \emph{transformed
+residual} $\tilde r=r$ if $r\le0$ and $\tilde r=\eta r$ if $r>0$, and the
+\emph{avoidable waste} rate $\dot W=(1/\eta-1)A_+$ if $r\le0$ and
+$\dot W=\eta(r-F)+(1-\eta)A_-$ if $r>0$. Both are non-negative, and direct
+algebra gives, for every fleet and every schedule,
+\begin{equation}\label{eq:balance}
+S(t_2)-S(t_1)=\int_{t_1}^{t_2}\tilde r\,dt+\UE[t_1,t_2]-W[t_1,t_2],
+\end{equation}
+where $S$ is the total usable energy. Waste counts spill in deliverable units
+and the conversion loss of transfers or of discharging during a surplus;
+ordinary charging from a surplus already appears through $\eta r$. With
+$\eta=1$ it is the spill of Section~\ref{sec:necessity}.
+
+\subsection{The regime $\tau\le2t_0$: an exact criterion for any number of stores}
+
+Let $t_i=E_i/P_i$, $t_0=\min_it_i$, $t_1=\max_it_i$ and
+\[
+K=C-\sum_j\min(F_j,\tau P'_j).
+\]
+
+\begin{theorem}\label{thm:narrow}
+Suppose $\tau\le2t_0$. Some zero-preview controller of the enlarged fleet
+dominates hindsight if and only if $K\le0$. If moreover $P'=P$, the same
+holds for every fixed finite preview, and $K\le0$ is then equivalent to
+$F_j\ge\tau P'_j$ for every $j$.
+\end{theorem}
+
+\begin{proof}
+\emph{Sufficiency} (any $\tau$). $K\le0$ means
+$\sum_j\min(P'_j,F_j/\tau)\ge P$, so there are $0\le\pi_j\le\min(P'_j,F_j/\tau)$
+with $\sum\pi_j=P$. The virtual fleet with capacities $\tau\pi_j$, discharge
+powers $\pi_j$ and usable charging powers $\beta\pi_j$, kept proportional, is
+one battery $(C,P,\beta P,\eta)$; the rest of each store is held at a fixed
+offset. This battery dominates every original schedule. Let $A(t)$ be the
+original fleet's aggregate usable rate, and let the battery's proposed rate be
+$\bar b=\max(A,r)$ when $r\le0$ and $\bar b=A$ when $r>0$, set to zero when the
+battery is full and $\bar b>0$. The function $g_\eta(z)=\max(z,z/\eta)$ is
+subadditive, so when $\bar b=A$ the battery's bus draw $g_\eta(A)$ is at most
+the original fleet's draw $\sum_ig_\eta(a_i)$; the battery then meets the bus
+conditions whenever the original fleet does, and on a deficit its UE rate
+$g_\eta(A)-r$ is at most the original's. When $\bar b=r>A$ on a deficit, the
+battery draws exactly $r$ and has no UE. At $r=0$ the original draw is zero,
+so $A\le g_\eta(A)\le0$ and $\bar b=0$. Suppressing positive drift at full
+capacity only lowers the draw. Away from full, the battery's inventory minus the original
+aggregate has non-negative derivative, and at full it is at least the
+aggregate; so the battery's inventory always dominates, and its UE never
+exceeds the original's. A single battery is run optimally on every prefix by
+the greedy rule (as in Proposition~\ref{prop:proportional}, with the same
+argument in deliverable units), so the proportional realisation of greedy
+dominates hindsight without a forecast.
+
+\emph{Witness family.} If $t_1=t_0$ the fleet is homogeneous ($\tau=t_0$), and
+demanding $P$ for $\tau$ shows directly that $\sum_j\min(F_j,\tau P'_j)\ge C$
+is needed. Otherwise let $L=t_1-t_0>0$ and $h=\tau-t_0\le\min(t_0,L)$. A prefix
+demands $Ph/L$ for time $L$. The original fleet can end it at
+$z^A_i=P_it_0$, discharging store $i$ at rate $P_i(t_i-t_0)/L\le P_i$, or at
+$z^B_i=E_i-P_ih$, discharging at rate $P_ih/L\le P_i$; both rates sum to
+$Ph/L$. Continuation A demands $P$ for $t_0$, emptying every store from $z^A$.
+Continuation B supplies usable power $\beta P$ (external $\beta P/\eta$) for
+$h/\beta$, refilling every store from $z^B$, and then demands $C/t_1$ for
+$t_1$, served at rates $E_i/t_1\le P_i$. Pad to equal length and reset with
+usable energy $C$ over $t_1/\beta$. The original fleet has $\UE=W=0$ on every
+continuation, so the transformed residual integrates to $0$ over each complete
+episode and to $-C$ before a reset.
+
+\emph{Necessity.} At the enlarged fleet's state $z$ after the prefix,
+continuation A leaves UE at least $A(z)=Pt_0-\sum_j\min(z_j,P'_jt_0)$, because
+the fleet can deliver at most $\min(z_j,P'_jt_0)$ from store $j$ and
+conversion losses only add to UE. Continuation B wastes at least
+$B(z)=Ph-\sum_j\min(F_j-z_j,P'_jh)$ by~\eqref{eq:balance}. Since
+$\min(z_j,P'_jt_0)+\min(F_j-z_j,P'_jh)\le\min(F_j,\tau P'_j)$ and
+$Pt_0+Ph=C$, we get $A(z)+B(z)\ge K$. Choose each continuation by an
+independent fair coin, fixed independently of the controller's randomness.
+After $M$ episodes, stopping before the last reset, $E[\UE_M+W_M]\ge MK/2$.
+By~\eqref{eq:balance} with transformed residual $-C$ and a non-negative final
+state, $W_M\le\UE_M+C'-C$, so
+\begin{equation}\label{eq:fair}
+E[\UE_M]\ \ge\ \max\Bigl\{0,\ \frac{MK}4-\frac{C'-C}2\Bigr\},
+\end{equation}
+which is positive for large $M$ if $K>0$, while hindsight UE is zero on every
+trace.
+
+\emph{Finite preview with $P'=P$.} Suppose first $\tau<2t_0$, choose
+$\delta\in(0,2t_0-\tau)$, and insert $N>\ell/(\delta(1+1/\beta))$ neutral
+cycles after the prefix, each demanding $P$ for $\delta$ and then supplying
+external $\beta P/\eta$ for $\delta/\beta$. Both oracle endpoints can discharge
+every store at full power for $\delta$ (since $\delta<t_0$ and
+$\delta\le t_0-h$) and recharge, with no UE or waste. For the enlarged fleet,
+let $\rho_j=P'_j\delta+\int_{\rm deficit}a_j$ and
+$\sigma_j=P'_j\delta-\int_{\rm surplus}a_j$ per cycle; both are non-negative,
+and summing over cycles $w=z+\rho-\sigma$ with
+$\sum\rho\le\UE_{\rm neutral}+N(P'-P)\delta$ and
+$\sum\sigma\le W_{\rm neutral}+N(P'-P)\delta$. Because $A(w)\ge A(z)-\sum\rho$
+and $B(w)\ge B(z)-\sum\sigma$, the bound $A+B\ge K$ survives the neutral
+cycles when $P'=P$, and~\eqref{eq:fair} holds for every finite preview. With
+$P'=P$, $K=\sum_j\pos{\tau P'_j-F_j}$, which is non-positive exactly when
+$F_j\ge\tau P'_j$ for all $j$. At the boundary $\tau=2t_0$, compare with the
+contained reference fleet $E_i(\vartheta)=P_i[t_0+\vartheta(t_i-t_0)]$,
+$0<\vartheta<1$: it has $\tau_\vartheta<2t_0$, every trace on which it has zero
+hindsight UE is also one for the original fleet, and $K_\vartheta\to K$ as
+$\vartheta\to1$, so a strict violation $K>0$ persists for some $\vartheta<1$;
+only the additive constant in~\eqref{eq:fair} changes.
+\end{proof}
+
+\begin{remark}
+With extra power $P'>P$ and preview $\ell>0$, the same bookkeeping gives
+$E[\UE_M]\ge\max\{0,\ M[K/4-N(P'-P)\delta/2]-(C'-C)/2\}$, so dominance with
+preview $\ell$ requires $K\le[2\beta/(1+\beta)](P'-P)\ell$. This is necessary
+only; whether a power-for-capacity trade of this form is achievable is open.
+\end{remark}
+
+For two stores with capacities $(a,b)$ enlarged to $(a+\eps,b)$ at equal
+powers, $\tau\le2t_0$ is the same as $H\le a$, and
+$K=\pos{p\tau-a-\eps}+\pos{q\tau-b}=\pos{H-\eps}$.
+
+\begin{corollary}\label{cor:narrow2}
+If $H\le a$, the required short-store addition is exactly $H$ for every common
+efficiency $\eta\in(0,1]$ and every fixed finite preview.
+\end{corollary}
+
+For $\eta=1$ this is the $H$-branch of Theorem~\ref{thm:main}, with a
+different witness family.
+
+\subsection{The regime $H>a$: losses remove the saturation}
+
+For two stores, let $\eps_*(\eta)$ be the least addition $\eps$ to the short
+store for which some zero-preview controller of the fleet $(a+\eps,b)$, with
+the original powers and efficiency $\eta$, dominates hindsight. By the
+sufficiency part of Theorem~\ref{thm:narrow}, $\eps_*(\eta)\le H$ for every
+$\eta$, and $\eps_*(1)=a$ when $H>a$ by Theorem~\ref{thm:main}.
+
+\begin{theorem}\label{thm:lossy}
+Let $H>a$ and $\eta<1$. Then
+\[
+\min\Bigl\{2a,\ a+\frac{\eta P(H-a)}{p+\eta q}\Bigr\}\ \le\ \eps_*(\eta)\ \le\ H .
+\]
+More precisely, let $0<u\le a$, $0<v\le a$ satisfy
+\begin{equation}\label{eq:uv}
+u\Bigl(\frac qp+\frac1\eta\Bigr)+v\Bigl(1+\frac qp\Bigr)\le b-\frac{qa}p .
+\end{equation}
+Then for every $M\ge1$ there is a finite family of traces, each with zero
+hindsight UE, on which every zero-preview controller (deterministic or
+randomised) with addition
+\[
+\eps<\eps_M=(u+v)\,\frac{M(1-\eta)}{1+M(1-\eta)}
+\]
+has positive UE on some trace. If the long store also receives a fixed
+finite addition $f$, the same family excludes every $\eps$ with
+$\eps+f<M(1-\eta)(u+v-\eps)$, so the limit $u+v$ as $M\to\infty$ is
+unchanged.
+\end{theorem}
+
+The lower bound exceeds $a$ and is below $H$. As $\eta\to1$ it tends to
+$\min\{2a,H\}$, while $\eps_*(1)=a$: the lossless threshold is not the limit of
+the lossy ones. When $a<H\le2a$ the bracket has width
+$(H-a)p(1-\eta)/(p+\eta q)$, so for mild losses almost the whole proportional
+requirement is needed.
+
+\begin{proof}
+The upper bound is the sufficiency part of Theorem~\ref{thm:narrow} with
+$F=(a+H,b)$. For the lower bound, take $u=\min\{a,\eta P(H-a)/(p+\eta q)\}$
+and $v=a$, which satisfy~\eqref{eq:uv} because $P(H-a)=pb-pa-2qa$; then
+$u+v$ is the stated bound and $\eps_M\to u+v$.
+
+\emph{One episode.} Fix $S$ with
+\begin{equation}\label{eq:S}
+a+\frac{qa}p+\frac{qu}p+\frac u\eta\ \le\ S\ \le\ a+b-v-\frac{qv}p ,
+\end{equation}
+possible by~\eqref{eq:uv}. Let $\rho=\min(p,q)$.
+\begin{itemize}[itemsep=2pt]
+\item \emph{Prefix:} demand $\rho$ for time $(C-S)/\rho$. Since either store
+alone can serve it, the original fleet can end with total $S$ and any short
+level in $[\max(0,S-b),\min(a,S)]$, which contains $a$ and $a-v$.
+\item \emph{Fork.} Word B supplies usable power $\beta P$ (external
+$\beta P/\eta$) for $v/(\beta p)$, offering usable energy $v+qv/p$. Words A and
+C first demand $P$ for $u/p$ and then are idle for
+$t_{\rm id}=\max\{u/(\eta q),\ u/(\beta p)\}$. Word A then demands $P$ for
+$a/p$; word C does nothing more.
+\item \emph{Drain, padding and reset.} Each word then demands, at rate $\rho$,
+exactly the original fleet's remaining energy under the schedule below; the
+three words are padded with idle time to a common length; then usable energy
+$C$ is supplied over $\max(a/p,b/q)/\beta$.
+\end{itemize}
+The original fleet's schedules have zero UE. For B, end the prefix at
+$(a-v,S-a+v)$; the pulse fills the short store by $v$ and the long store by
+$qv/p$, which fits by the upper bound in~\eqref{eq:S}, so it absorbs the whole
+offer with $W=0$. For A, end the prefix at $(a,S-a)$; the demand takes it to
+$(a-u,\ S-a-qu/p)$; during the idle period transfer $u$ usable units into the
+short store, drawing $u/\eta$ from the long store (rates within $q$ and
+$\beta p$ by the choice of $t_{\rm id}$); the second demand then needs $a$ from
+the short store and $qa/p$ from the long one, which holds by the lower bound
+in~\eqref{eq:S}. For C, end the prefix at $(a,S-a)$ and do nothing during the
+idle period; this word has $W=0$. Drains and resets have no UE, and the reset
+refills the empty original fleet with no waste. So the original fleet has zero
+UE on every word, and zero waste on words B and C.
+
+\emph{Waste forced in one episode.} Consider a deterministic controller of the
+enlarged fleet with zero UE on every word, and let $x$ be its short level when
+the prefix ends; this is common to all words because the words differ only
+afterwards and the preview is zero. In B, the short store can gain at most
+$\min(v,a+\eps-x)$ and the long store at most its rate bound $qv/p$, so
+by~\eqref{eq:balance} the pulse wastes at least $\pos{x-a-\eps+v}$. In A and C,
+the first demand equals the fleet's full discharge power, so each store
+discharges at full power and the short store falls to $x-u$. Word A then needs
+a short level of $a$ when its second demand starts, and nothing distinguishes
+A from C before that moment. Hence during the idle period of both words the
+short store must gain at least $\pos{a+u-x}$, which can come only from the
+other store, so $A_+$ integrates to at least that amount at zero residual, and
+the waste in C is at least $(1/\eta-1)\pos{a+u-x}$. Whatever $x$ is,
+\[
+\max\Bigl\{\pos{x-a-\eps+v},\ \Bigl(\frac1\eta-1\Bigr)\pos{a+u-x}\Bigr\}\ \ge\
+(1-\eta)\pos{u+v-\eps},
+\]
+with equality where the two terms balance.
+
+\emph{Ratchet.} Take $M$ episodes and the family of all $3^M$ sequences of
+words (no reset after the last). Along the member that, in each episode,
+follows whichever of B and C gives the larger bound above, the enlarged fleet
+wastes at least $M(1-\eta)\pos{u+v-\eps}$, and the original fleet wastes
+nothing. Both fleets see the same transformed residual and have zero UE, so
+by~\eqref{eq:balance} the final total of the enlarged fleet is its initial
+excess $\eps+f$ minus its waste, because the original fleet ends empty. A
+non-negative final total therefore requires $\eps+f\ge M(1-\eta)(u+v-\eps)$;
+with $f=0$ this is $\eps\ge\eps_M$. Randomised controllers are covered as in
+Proposition~\ref{prop:necessity}.
+\end{proof}
+
+The family is the lossless fork with one change. The original fleet's
+hindsight schedule sometimes moves energy from the long store to the short
+store, at a loss, and sometimes does not; a real-time controller must commit
+to the transfer before it knows whether it will be needed, and every
+unnecessary transfer is lost energy that no reset returns. With $\eta=1$ the
+transfer is free and the family forces only $a$. Exact scenario-tree linear
+programmes on this family give minimum additions equal to $\eps_M$ for every
+tested $M$ in which the episode bound binds (Appendix~\ref{app:checks}); for
+example, with $(a,b,p,q)=(2,30,1,2)$, $\beta=1/2$, $\eta=4/5$ and $M=7$ the
+exact minimum is $7/3>a$. Finite preview is not covered by
+Theorem~\ref{thm:lossy}; the neutral pairs of Section~\ref{sec:necessity} do
+not transfer directly, because the B word's oracle state has an empty short
+store when $v=a$.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Storage scheduling without forecasts.} Evans, Tindemans and
+Angeli~\cite{EvansTindemansAngeli2019} and Zachary, Tindemans, Evans, Cruise and
+Angeli~\cite{ZacharyEtAl2021} show that for discharge-only operation a greedy
+policy that discharges first the stores with the longest remaining duration
+minimises unserved energy without any forecast; the latter also show that
+with charging and unequal durations the natural greedy charge and discharge
+rules conflict, which is the regime of this paper. Evans's
+thesis~\cite[Ch.~8]{Evans2019} gives conditions for a future-independent
+optimum with bidirectional operation, including unit round-trip efficiency,
+and explains that losses create a trade-off that needs knowledge of the future.
+Theorem~\ref{thm:lossy} is a quantitative counterpart of that observation.
+Zachary~\cite{Zachary2025} studies dimensioning of heterogeneous stores with
+non-anticipatory policies, warns that foresight-based dimensioning can
+understate requirements, and in one lossy example finds that assuming foresight
+reduces the required medium-duration store by about half. That is an
+empirical result in a different model, not a threshold.
+
+\paragraph{Procurement and the price of causality.} Li, Shetty, Poolla and
+Varaiya~\cite{LiShettyPoollaVaraiya2021} define the price of causality for
+procuring resources that must track every signal in a given set. For
+proportional allocations they give a containment criterion (Proposition~2 of
+the arXiv version), and for batteries with exact signed tracking and
+Minkowski-sum signal sets they express the causal procurement cost as a
+covering linear programme (Theorem~3 there). Their objective differs from ours
+(exact tracking at minimum procurement cost, with stores starting empty,
+against one-sided unserved energy with free spill compared with the original
+fleet's own hindsight). The proportional branch $H$ here is in the same
+spirit as their proportional criterion. Their results contain no counterpart
+of the saturation at $a$.
+
+\paragraph{Online buffering and resource augmentation.} Tracking the set of
+states that an optimal offline algorithm could occupy is a standard device in
+online algorithms. Bienkowski and M\k{a}dry~\cite{BienkowskiMadry2008} use it
+for two packet buffers, keeping the online state near the centre of the traced
+set to obtain an optimal randomised competitive ratio; their buffers have equal
+size and no augmentation is used. Kim~\cite{Kim2004} studies how much
+buffer and bandwidth augmentation makes an online buffer-management policy
+optimal; as reported in Goldwasser's survey~\cite[\S5]{Goldwasser2010}, for
+two packet values a buffer of twice the size, reserved half for each class,
+makes a non-preemptive FIFO policy optimal, while general values need more.
+That ``doubling suffices'' statement is an analogue of the saturation at $a$
+in a different model (packets with values and FIFO order, rather than
+divisible energy with power limits); we do not know whether either result can
+be derived from the other.
+
+\section{Scope and open problems}\label{sec:open}
+
+\paragraph{The exact lossy threshold.} For $H>a$ and $\eta<1$,
+$\eps_*(\eta)$ lies in $[\min\{2a,a+\eta P(H-a)/(p+\eta q)\},\ H]$. Whether
+$2a$ suffices when $H>2a$, and the exact value inside the bracket when
+$a<H\le2a$, are open. The lossless method does not carry over directly: the
+potential of Section~\ref{sec:frontier} charges one unit of UE per unit of
+energy outside the segment, whereas loss-making transfers have slopes $\eta$
+and $1/\eta$. Finite preview in the lossy wide regime is also open.
+
+\paragraph{Three or more stores.} Theorem~\ref{thm:narrow} settles any number
+of stores when $\tau\le2t_0$. Beyond that regime we have no short argument.
+The obstacles are concrete. With three or more stores, transfers make the set
+of optimal hindsight states a polymatroid-like region whose description needs
+bounds on subsets of stores, not only per-store maxima and a total, so
+Lemma~\ref{lem:frontier} has no direct analogue. The surplus step of
+Lemma~\ref{lem:emulator} uses a single ordering inequality to average two
+bounds; with more stores several such inequalities interact. And emulating
+pairs of stores separately does not allocate the aggregate shortfall among
+them. A natural conjecture would add energy only to stores shorter than a
+critical duration, but we have not tested one.
+
+\paragraph{Finite horizons.} Corollary~\ref{cor:episodes} shows that the
+lossless threshold is forced only by many episodes. Planners operate over
+seasons; the least addition that suffices over a prescribed number of
+episodes, or a prescribed horizon, is open.
+
+\paragraph{Other relaxations.} Unequal charging ratios $\beta_i$ break the
+cancellation in Lemma~\ref{lem:emulator}; the threshold may acquire a weighted
+form. The trade between extra power and forecast length (the remark after
+Theorem~\ref{thm:narrow}) is known only as a necessary condition. Finally, the
+criterion is worst-case; estimating how often adverse sequences occur in real
+residual-demand data, and what the premium means for expected unserved energy,
+needs data this paper does not use.
+
+\appendix
+
+\section{Computational checks}\label{app:checks}
+
+The proofs carry the claims. The checks below are exact-arithmetic safeguards
+on finite instances; they cannot establish the universal statements. All
+scripts are in \texttt{code/}, run by \texttt{code/run\_all.py}, and their
+outputs are recorded in \texttt{code/results/}. Linear programmes are solved
+in floating point by HiGHS and then certified exactly: the primal and dual
+solutions are rationalised and checked in rational arithmetic for feasibility
+and equal objective values, so every reported optimum or bound is exact.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \texttt{indep\_check.py} implements the frontier of
+Section~\ref{sec:frontier}, the emulator of Lemma~\ref{lem:emulator} with the
+continuous-time planning rule of Proposition~\ref{prop:continuous}, and the
+greedy proportional controller of Proposition~\ref{prop:proportional}, in
+rational arithmetic. On 400 random instances (200 with $H>a$ and 200 with
+$H\le a$; $\beta$ from $1/3$ to $3$; duration ratios up to 27) it executed
+4{,}843 planned actions, checked power, capacity, bus-sign and invariant
+constraints at each, and compared the controller's cumulative UE with an exact
+hindsight linear programme at 2{,}392 prefixes. The controller never exceeded
+the hindsight optimum; with $H>a$ the frontier value $c$ equalled it exactly at
+every prefix.
+\item \texttt{necessity\_check.py} builds the family of
+Proposition~\ref{prop:necessity} (with neutral pairs for previews $\ell=1,2,3$
+in three cases) at $\eps$ equal to $3/4$ or $7/8$ of $\eps_*$, and solves the
+scenario-tree linear programme for the least short-store addition that a
+non-anticipative controller with preview $\ell$, knowing the whole family,
+needs for zero UE at every node. In all seven parameter sets (including
+unequal powers, $\beta\in\{1/2,1,2\}$ and one case with $H<a$) the exact
+minimum is above the tested $\eps$ and equals $Mpt_c/(M+1)$.
+\item \texttt{lossy\_lower\_bound.py} builds the family of
+Theorem~\ref{thm:lossy}, certifies by exact feasibility programmes that the
+original fleet has zero UE on every word, and solves the scenario-tree
+programme for the least addition. For $(a,b,p,q,\beta,\eta)=(1,12,1,1,1,1/2)$
+with $M=1,\dots,6$ the minima are $2/3,1,6/5,4/3,10/7,3/2$, equal to
+$\eps_M$; for $(2,30,1,2,1/2,4/5)$ with $M=7$ the minimum is $7/3>a=2$; for
+two families with $u<a$ the minima equal $\eps_M$ for $M\ge2$. Over all 25
+runs (six parameter sets) the exact minimum equals $\max\{\eps_M,\ Ma/(M+1)\}$:
+it equals $\eps_M$ in 18 runs, and in the other 7 (those with $\eta\ge9/10$
+or $M=1$) it equals $Ma/(M+1)$.
+\item \texttt{thresholds.py} computes Table~\ref{tab:examples} exactly, and
+\texttt{make\_figure.py} draws Figure~\ref{fig:threshold}.
+\end{enumerate}
+
+\section*{Data, code and authorship}
+
+The research, proofs, computations and drafting were carried out with AI
+assistance. The paper has not been peer reviewed. No data are used. The text
+and figure are released under CC0~1.0 and the code under the MIT licence.
+
+\begin{thebibliography}{9}
+
+\bibitem{BienkowskiMadry2008}
+M.~Bienkowski and A.~M\k{a}dry.
+\newblock Geometric aspects of online packet buffering: an optimal randomized
+algorithm for two buffers.
+\newblock In \emph{LATIN 2008: Theoretical Informatics}, Lecture Notes in
+Computer Science, pages 252--263. Springer, 2008.
+\newblock \href{https://doi.org/10.1007/978-3-540-78773-0_22}{doi:10.1007/978-3-540-78773-0\_22}.
+
+\bibitem{Evans2019}
+M.~Evans.
+\newblock \emph{Characterising and maximising aggregate flexibility of
+heterogeneous energy storage units}.
+\newblock PhD thesis, Imperial College London, 2019.
+\newblock \href{https://doi.org/10.25560/84804}{doi:10.25560/84804}.
+
+\bibitem{EvansTindemansAngeli2019}
+M.~P. Evans, S.~H. Tindemans, and D.~Angeli.
+\newblock Minimizing unserved energy using heterogeneous storage units.
+\newblock \emph{IEEE Transactions on Power Systems}, 34(5):3647--3656, 2019.
+\newblock \href{https://doi.org/10.1109/TPWRS.2019.2910388}{doi:10.1109/TPWRS.2019.2910388}; arXiv:1807.09044.
+
+\bibitem{Goldwasser2010}
+M.~H. Goldwasser.
+\newblock A survey of buffer management policies for packet switches.
+\newblock \emph{ACM SIGACT News}, 41(1):100--128, 2010.
+\newblock \href{https://doi.org/10.1145/1753171.1753195}{doi:10.1145/1753171.1753195}.
+
+\bibitem{Kim2004}
+J.-H. Kim.
+\newblock Optimal buffer management via resource augmentation.
+\newblock In \emph{Algorithms and Computation (ISAAC 2004)}, Lecture Notes in
+Computer Science, pages 618--628. Springer, 2004.
+\newblock \href{https://doi.org/10.1007/978-3-540-30551-4_54}{doi:10.1007/978-3-540-30551-4\_54}.
+
+\bibitem{LiShettyPoollaVaraiya2021}
+S.~Li, A.~Shetty, K.~Poolla, and P.~Varaiya.
+\newblock Optimal resource procurement and the price of causality.
+\newblock \emph{IEEE Transactions on Automatic Control}, 66(8):3489--3501, 2021.
+\newblock \href{https://doi.org/10.1109/TAC.2020.3019374}{doi:10.1109/TAC.2020.3019374}; arXiv:1906.02907.
+
+\bibitem{Zachary2025}
+S.~Zachary.
+\newblock Scheduling and dimensioning of heterogeneous energy stores, with
+applications to future {GB} storage needs.
+\newblock \emph{Energy Systems}, 2025.
+\newblock \href{https://doi.org/10.1007/s12667-025-00734-7}{doi:10.1007/s12667-025-00734-7}; arXiv:2112.00102.
+
+\bibitem{ZacharyEtAl2021}
+S.~Zachary, S.~H. Tindemans, M.~P. Evans, J.~R. Cruise, and D.~Angeli.
+\newblock Scheduling of energy storage.
+\newblock \emph{Philosophical Transactions of the Royal Society A},
+379(2202):20190435, 2021.
+\newblock \href{https://doi.org/10.1098/rsta.2019.0435}{doi:10.1098/rsta.2019.0435}; arXiv:2006.16979.
+
+\end{thebibliography}
+
+\end{document}

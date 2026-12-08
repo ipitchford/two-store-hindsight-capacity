@@ -1,0 +1,5 @@
+{"a": "1", "b": "5", "p": "2", "q": "1", "beta": "1/2", "eta": "1/4", "S": "9/2", "u": "1/5", "v": "1", "m": 1, "nodes": 11, "words": 3, "tree_min_eps": "18/35", "exact_lower_bound": "18/35", "predicted": "18/35"}
+{"a": "1", "b": "5", "p": "2", "q": "1", "beta": "1/2", "eta": "1/4", "S": "9/2", "u": "1/5", "v": "1", "m": 2, "nodes": 44, "words": 9, "tree_min_eps": "18/25", "exact_lower_bound": "18/25", "predicted": "18/25"}
+{"a": "1", "b": "5", "p": "2", "q": "1", "beta": "1/2", "eta": "1/4", "S": "9/2", "u": "1/5", "v": "1", "m": 3, "nodes": 143, "words": 27, "tree_min_eps": "54/65", "exact_lower_bound": "54/65", "predicted": "54/65"}
+{"a": "1", "b": "5", "p": "2", "q": "1", "beta": "1/2", "eta": "1/4", "S": "9/2", "u": "1/5", "v": "1", "m": 4, "nodes": 440, "words": 81, "tree_min_eps": "9/10", "exact_lower_bound": "9/10", "predicted": "9/10"}
+{"a": "1", "b": "5", "p": "2", "q": "1", "beta": "1/2", "eta": "1/4", "S": "9/2", "u": "1/5", "v": "1", "m": 5, "nodes": 1331, "words": 243, "tree_min_eps": "18/19", "exact_lower_bound": "18/19", "predicted": "18/19"}

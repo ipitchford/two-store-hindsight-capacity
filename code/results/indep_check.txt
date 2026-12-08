@@ -1,0 +1,12 @@
+{
+ "instances": 400,
+ "wide_instances": 200,
+ "proportional_instances": 200,
+ "lp_comparisons": 2392,
+ "actions": 4843,
+ "max_beta": 3.0,
+ "min_beta": 0.3333333333333333,
+ "max_duration_ratio": 27.0,
+ "strictly_better_than_oracle": 40,
+ "status": "all exact checks passed"
+}

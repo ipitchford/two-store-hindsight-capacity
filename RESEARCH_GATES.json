@@ -1,0 +1,196 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 8 December 2026 for 0.1.0-candidate from the dated prior-art and citation check of 8 December 2026, the bibliography in manuscript.tex, REVIEW.md and the paper. It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "Exact lossless threshold min{a, H} for two stores against hindsight; doubling the shorter store suffices",
+   "unit": "statement",
+   "paperLocation": "Theorem 1",
+   "searches": [
+    {
+     "date": "2026-12-08",
+     "corpus": "web search (standard and extended), arXiv API abstract search, Crossref, DataCite, OpenAlex; Semantic Scholar rate-limited",
+     "query": "online energy storage resource augmentation hindsight unserved energy; price of causality storage; competitive analysis storage efficiency losses hindsight; non-anticipative storage sizing perfect foresight; double the capacity matches offline optimal; round-trip efficiency future-independent optimal policy discontinuity"
+    },
+    {
+     "date": "2026-12-08",
+     "corpus": "arXiv API (abstract field)",
+     "query": "\"resource augmentation\" AND (storage OR battery); \"price of causality\"; causal AND \"heterogeneous storage\"; \"work function\" AND (battery OR storage) AND online; \"virtual battery\" AND causal AND hindsight; \"energy storage\" AND \"round-trip efficiency\" AND \"competitive ratio\""
+    }
+   ],
+   "closestPriorWork": "Li, Shetty, Poolla and Varaiya 2021 (price of causality, proportional allocation, battery covering LP); Zachary 2025 (foresight understates storage needs, empirical)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "no source stating the threshold or a doubling result for storage against hindsight was found; a bounded negative search, not proof of novelty"
+  },
+  {
+   "claim": "Necessity for every fixed finite preview and randomised controllers; M episodes force M/(M+1) of the threshold",
+   "unit": "proof",
+   "paperLocation": "Proposition 7, Corollary 8",
+   "searches": [
+    {
+     "date": "2026-12-08",
+     "corpus": "web search (standard and extended), arXiv API abstract search, Crossref, DataCite, OpenAlex; Semantic Scholar rate-limited",
+     "query": "online energy storage resource augmentation hindsight unserved energy; price of causality storage; competitive analysis storage efficiency losses hindsight; non-anticipative storage sizing perfect foresight; double the capacity matches offline optimal; round-trip efficiency future-independent optimal policy discontinuity"
+    },
+    {
+     "date": "2026-12-08",
+     "corpus": "arXiv API (abstract field)",
+     "query": "\"resource augmentation\" AND (storage OR battery); \"price of causality\"; causal AND \"heterogeneous storage\"; \"work function\" AND (battery OR storage) AND online; \"virtual battery\" AND causal AND hindsight; \"energy storage\" AND \"round-trip efficiency\" AND \"competitive ratio\""
+    }
+   ],
+   "closestPriorWork": "Evans, Tindemans and Angeli 2019; Zachary et al. 2021 (non-anticipatory optimality in discharge-only and equal-duration settings)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "prior work gives optimal non-anticipatory policies where they exist; the fork family and preview bound were not found"
+  },
+  {
+   "claim": "Common efficiency: H exact when H <= a for any number of stores with tau <= 2 t0; discontinuous jump above a for every eta < 1 when H > a",
+   "unit": "statement",
+   "paperLocation": "Theorem 9, Corollary 11, Theorem 12",
+   "searches": [
+    {
+     "date": "2026-12-08",
+     "corpus": "web search (standard and extended), arXiv API abstract search, Crossref, DataCite, OpenAlex; Semantic Scholar rate-limited",
+     "query": "online energy storage resource augmentation hindsight unserved energy; price of causality storage; competitive analysis storage efficiency losses hindsight; non-anticipative storage sizing perfect foresight; double the capacity matches offline optimal; round-trip efficiency future-independent optimal policy discontinuity"
+    }
+   ],
+   "closestPriorWork": "Evans 2019, Ch. 8 (unity efficiency needed for a future-independent optimum, qualitative); Zachary 2025 Example 2",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the qualitative effect of losses is known and credited; no threshold or discontinuity in required capacity was found"
+  },
+  {
+   "claim": "Method: four-number frontier of all best hindsight states with a potential, an emulator with doubled short capacity, and a fork family with a ratchet over episodes",
+   "unit": "method",
+   "paperLocation": "Sections 3-5",
+   "searches": [
+    {
+     "date": "2026-12-08",
+     "corpus": "arXiv API (abstract field)",
+     "query": "\"resource augmentation\" AND (storage OR battery); \"price of causality\"; causal AND \"heterogeneous storage\"; \"work function\" AND (battery OR storage) AND online; \"virtual battery\" AND causal AND hindsight; \"energy storage\" AND \"round-trip efficiency\" AND \"competitive ratio\""
+    },
+    {
+     "date": "2026-12-08",
+     "corpus": "web search and Crossref/OpenAlex/Semantic Scholar records for the buffering literature",
+     "query": "Kim 2004 optimal buffer management resource augmentation; Goldwasser buffer management survey; Bienkowski Madry two buffers"
+    }
+   ],
+   "closestPriorWork": "Bienkowski and Madry 2008 (tracking the set of optimal offline states for two buffers); Kim 2004 as reported by Goldwasser 2010 (doubled buffer split between two classes)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "state-set tracking and buffer doubling are established ideas, credited; whether either result implies the other is not known"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Bienkowski and Madry, Geometric aspects of online packet buffering, LATIN 2008 (author full version)",
+   "usedFor": "tracking the set of optimal offline states",
+   "readWhat": "complete author full version",
+   "evidenceLocator": "https://doi.org/10.1007/978-3-540-78773-0_22",
+   "date": "2026-12-08"
+  },
+  {
+   "citation": "Goldwasser, A survey of buffer management policies for packet switches, SIGACT News 41(1), 2010",
+   "usedFor": "report of Kim (2004) in section 5",
+   "readWhat": "section 5 (resource augmentation) of the open author copy",
+   "evidenceLocator": "https://doi.org/10.1145/1753171.1753195",
+   "date": "2026-12-08"
+  },
+  {
+   "citation": "Zachary, Scheduling and dimensioning of heterogeneous energy stores, Energy Systems 2025 (open access)",
+   "usedFor": "foresight understating storage needs; non-anticipatory policies",
+   "readWhat": "complete open-access article",
+   "evidenceLocator": "https://doi.org/10.1007/s12667-025-00734-7",
+   "date": "2026-12-08"
+  },
+  {
+   "citation": "Li, Shetty, Poolla and Varaiya, Optimal resource procurement and the price of causality, IEEE TAC 2021 (arXiv:1906.02907v1)",
+   "usedFor": "proportional allocation and the battery covering LP",
+   "readWhat": "complete arXiv v1",
+   "evidenceLocator": "https://doi.org/10.1109/TAC.2020.3019374",
+   "date": "2026-12-08"
+  },
+  {
+   "citation": "Zachary, Tindemans, Evans, Cruise and Angeli, Scheduling of energy storage, Phil. Trans. R. Soc. A 2021 (arXiv:2006.16979v2)",
+   "usedFor": "greedy discharge-duration-first optimality; equal-duration case",
+   "readWhat": "complete arXiv v2",
+   "evidenceLocator": "https://doi.org/10.1098/rsta.2019.0435",
+   "date": "2026-12-08"
+  },
+  {
+   "citation": "Evans, PhD thesis, Imperial College London, 2019",
+   "usedFor": "Chapter 8: unity efficiency for a future-independent optimum",
+   "readWhat": "Chapters 3, 6 and 8 of the open thesis",
+   "evidenceLocator": "https://doi.org/10.25560/84804",
+   "date": "2026-12-08"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "Exact value with a common efficiency below one when H > a",
+   "closingQuestion": "Is 2a (or H) the exact requirement?",
+   "triedOrSearched": "exact scenario-tree searches found families meeting the Theorem 12 bound; an exact attempt to beat it failed; no matching controller found",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated as open in Section 8"
+  },
+  {
+   "limitation": "Three or more stores beyond tau <= 2 t0",
+   "closingQuestion": "Does the frontier argument extend?",
+   "triedOrSearched": "attempted; obstacles recorded in Section 8 (subset bounds, interacting orderings, shortfall allocation)",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "no short argument found"
+  },
+  {
+   "limitation": "Finite horizons and a bounded number of episodes",
+   "closingQuestion": "What premium is forced within a prescribed number of episodes?",
+   "triedOrSearched": "Corollary 8 gives the family-specific value M/(M+1)",
+   "estimatedCost": "days",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "general bounded-horizon premium is a separate problem"
+  },
+  {
+   "limitation": "Unequal charge-to-discharge power ratios",
+   "closingQuestion": "Does the emulator survive unequal ratios?",
+   "triedOrSearched": "the common ratio is used where terms cancel in Lemma 4",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "the cancellation fails; open"
+  },
+  {
+   "limitation": "Worst-case regret criterion, not a reliability standard",
+   "closingQuestion": "How often do adverse sequences occur in real data?",
+   "triedOrSearched": "out of scope; stated in the abstract, introduction and assumptions table",
+   "estimatedCost": "weeks (data study)",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "a different, empirical study"
+  },
+  {
+   "limitation": "Kim (2004) not read in the original",
+   "closingQuestion": "Is an open copy available?",
+   "triedOrSearched": "publisher page, Semantic Scholar, OpenAlex, Crossref and web searches; no open copy; described only as reported by Goldwasser (2010)",
+   "estimatedCost": "1 h",
+   "decision": "CLOSED",
+   "cheap": true
+  }
+ ],
+ "extensionScout": {
+  "by": "internal AI-assisted review (five-role review, two proof audits, lead)",
+  "date": "2026-12-08",
+  "proposals": [
+   "common efficiency in the wide regime",
+   "n > 2 stores",
+   "bounded-horizon premium",
+   "tightness of the potential and worked examples"
+  ],
+  "actions": [
+   "Theorem 12 proved (requirement above a for every eta < 1); exact value left open",
+   "n > 2 settled for tau <= 2 t0 (Theorem 9); obstacles recorded otherwise",
+   "Corollary 8 gives the family-specific value; general case open",
+   "worked examples and Table 3 added"
+  ]
+ }
+}

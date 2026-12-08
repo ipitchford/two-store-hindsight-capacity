@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "Exact capacity needed to replace hindsight: How much extra energy a real-time operator of two storage units needs to match a perfectly informed one"
+abstract: "Unrefereed research candidate. How much extra energy a real-time operator of two storage units needs to match a perfectly informed one. Electricity systems with much wind and solar power need storage of several durations. Studies that size storage fleets usually schedule them as if the future were known; a real operator acts without that knowledge, so a fleet that is large enough under hindsight scheduling can fall short in operation. The paper asks how much energy capacity must be added for a real-time operator of two stores, a shorter store (energy a, power p) and a longer store (energy b, power q), to leave no more demand unserved than the original stores would under a perfectly informed schedule, on every residual-demand trace. (1) Lossless stores with a common charge-to-discharge power ratio and free transfers: the exact addition, made to the shorter store, is min{a, H} with H = (pb - qa)/(p + q), the requirement of a proportional (virtual battery) design. Doubling the shorter store always suffices, however long the other store is (Theorem 1). (2) A zero-preview controller achieves the threshold (Lemma 4, Propositions 5 and 6). Below it no controller succeeds, even with a perfect forecast of any fixed finite length or with randomisation, and extra long-store capacity does not lower it (Proposition 7). The threshold is forced only by long runs of adverse episodes: M episodes force M/(M+1) of it (Corollary 8). (3) With one common conversion efficiency eta < 1 and H > a, the required addition is at least min{2a, a + eta(p+q)(H - a)/(p + eta q)}, strictly above a for every eta < 1, so the lossless value is a discontinuous limit (Theorem 12). When H <= a, H is exact for every common efficiency, and an exact criterion holds for any number of stores when tau <= 2 t0 (Theorem 9, Corollary 11). (4) Worked example: a 2-hour and a 10-hour store of equal power need 2 extra units without losses (the proportional design would need 4), but between about 3.89 (74/19) and 4 with 90% efficiency (Table 3). Scope: Idealised model: one connection, no network, outages, leakage or data; a common charge-to-discharge power ratio; free transfers between stores. The criterion is worst-case regret against the stores' own hindsight schedule, not a reliability standard such as expected unserved energy, and the threshold is forced only by long runs of adverse episodes. Nothing is claimed about how often such weather occurs. Open: the exact value with losses when H > a, three or more stores beyond tau <= 2 t0, finite horizons and unequal power ratios. Unrefereed candidate."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-08"
+doi: "10.5281/zenodo.24978709"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24978709"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.24978708"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/two-store-hindsight-capacity"
+url: "https://evidencepress.org/releases/two-store-hindsight-capacity/"
+license:
+  - CC0-1.0
+  - MIT
+license-url: "https://github.com/ipitchford/two-store-hindsight-capacity/blob/main/LICENSE.md"
+keywords:
+  - "energy storage"
+  - "online control"
+  - "resource augmentation"
+  - "unserved energy"
+  - "heterogeneous storage"
+  - "price of causality"
+  - "competitive analysis"
+  - "hindsight"
+  - "storage dimensioning"
+  - "linear programming certificates"
+preferred-citation:
+  type: article
+  title: "Exact capacity needed to replace hindsight: How much extra energy a real-time operator of two storage units needs to match a perfectly informed one"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.24978709"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed"

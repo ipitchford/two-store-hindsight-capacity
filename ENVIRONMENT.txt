@@ -1,0 +1,9 @@
+Environment for two-store-hindsight-capacity 0.1.0-candidate
+
+Requirements: Python 3.10 or later with numpy and scipy (HiGHS linear-programming solver). No data and no network access.
+Every linear-programme value is rationalised and certified in exact rational arithmetic (code/certlp.py), so the recorded
+outputs do not depend on solver tolerances. Redrawing threshold.pdf (code/make_figure.py) additionally needs Matplotlib.
+PDF: latexmk -pdf manuscript.tex (pdfTeX) or tectonic manuscript.tex.
+
+Release replay: CPython 3.12.11 (macOS on Apple silicon), numpy 2.3.5, scipy 1.17.0; python -B -O run_all.py; OMP/BLAS threads 1.
+CI: GitHub Actions ubuntu-latest, CPython 3.12, numpy 2.3.5, scipy 1.17.0 (.github/workflows/verify.yml); fast checks with exact output comparison.
